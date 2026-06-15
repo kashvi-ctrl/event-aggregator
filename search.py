@@ -16,6 +16,9 @@ How it works:
 """
 
 import json
+import os
+from dotenv import load_dotenv
+load_dotenv()
 from database import init_db, get_all_events
 
 
@@ -74,7 +77,7 @@ def _call_claude_search(query: str, events: list[dict]) -> list[dict]:
     user_message = f'Query: "{query}"\n\nEvents:\n{events_text}'
 
     payload = json.dumps({
-        "model": "claude-sonnet-4-20250514",
+        "model": "claude-sonnet-4-6",
         "max_tokens": 1000,
         "system": SEARCH_SYSTEM_PROMPT,
         "messages": [{"role": "user", "content": user_message}],
@@ -86,6 +89,7 @@ def _call_claude_search(query: str, events: list[dict]) -> list[dict]:
         headers={
             "Content-Type": "application/json",
             "anthropic-version": "2023-06-01",
+            "x-api-key": os.environ.get("ANTHROPIC_API_KEY", ""),
         },
         method="POST",
     )

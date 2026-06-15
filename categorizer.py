@@ -13,6 +13,8 @@ What this does:
 import json
 import os
 import time
+from dotenv import load_dotenv
+load_dotenv()
 from database import init_db, get_all_events, upsert_events
 
 
@@ -74,7 +76,7 @@ def _call_claude(events_batch: list[dict]) -> list[dict]:
     import urllib.request
 
     payload = json.dumps({
-        "model": "claude-sonnet-4-20250514",
+        "model": "claude-sonnet-4-6",
         "max_tokens": 1000,
         "system": SYSTEM_PROMPT,
         "messages": [{"role": "user", "content": _make_batch_prompt(events_batch)}],
@@ -86,6 +88,7 @@ def _call_claude(events_batch: list[dict]) -> list[dict]:
         headers={
             "Content-Type": "application/json",
             "anthropic-version": "2023-06-01",
+            "x-api-key": os.environ.get("ANTHROPIC_API_KEY", ""),
         },
         method="POST",
     )
